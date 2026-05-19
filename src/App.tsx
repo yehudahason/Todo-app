@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import Footer from "./components/Footer";
 import TodoSection from "./components/TodoSection";
 
 function App() {
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const baseURL = import.meta.env.BASE_URL;
 
   useEffect(() => {
@@ -20,8 +19,9 @@ function App() {
       <header>
         <img
           src={`${baseURL}/images/bg-desktop-${isDark ? "dark" : "light"}.jpg`}
-          alt="background"
           className={`hero-img ${isDark ? "dark" : ""}`}
+          alt="Hero image"
+          aria-hidden="true"
         />
       </header>
       <main>
@@ -44,9 +44,6 @@ function App() {
           <TodoSection />
         </div>
       </main>
-      <footer>
-        <Footer />
-      </footer>
     </>
   );
 }

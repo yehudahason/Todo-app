@@ -7,30 +7,24 @@
 }
 
 :root {
-  /* --- Blue --- */
+  /* --- Colors --- */
   --blue-500: #3a7cfd;
 
-  /* --- Purple --- */
   --purple-800: #393a4b;
   --purple-700: #4d5067;
   --purple-600: #5b5e7e;
   --purple-300: #c8cbe7;
   --purple-100: #e3e4f1;
 
-  /* --- Gray --- */
   --gray-600: #9495a5;
   --gray-300: #d1d2da;
   --gray-50: #fafafa;
 
-  /* --- Navy --- */
   --navy-950: #171823;
   --navy-900: #25273d;
   --navy-850: #494c6b;
 
-  /* Blue Shades */
-  --blue-500: #3a7cfd;
   /* --- Gradients --- */
-  /* Gradient 1: Light Blue to Bright Purple */
   --gradient-1-start: #55ddff;
   --gradient-1-end: #c058f3;
   --gradient-1: linear-gradient(
@@ -39,7 +33,6 @@
     var(--gradient-1-end)
   );
 
-  /* Gradient 2: Deep Indigo to Violet */
   --gradient-2-start: #3710bd;
   --gradient-2-end: #a42395;
   --gradient-2: linear-gradient(
@@ -47,32 +40,30 @@
     var(--gradient-2-start),
     var(--gradient-2-end)
   );
+
   /* --- Global Font Family --- */
-  --font-family-josefin: "Josefin Sans";
+  --font-family-josefin: "Josefin Sans", sans-serif;
 
-  /* --- Text Preset 1 --- */
-  --text-preset-1-font-size: 18px;
-  --text-preset-1-font-weight: 400; /* Regular */
-  --text-preset-1-line-height: 1; /* 100% */
-  --text-preset-1-letter-spacing: -0.25px;
+  /* --- Typography Presets (Scalable rem units) --- */
+  --text-preset-1-font-size: 1.125rem; /* 18px */
+  --text-preset-1-font-weight: 400;
+  --text-preset-1-line-height: 1;
+  --text-preset-1-letter-spacing: -0.0156rem; /* -0.25px */
 
-  /* --- Text Preset 2 (Bold) --- */
-  --text-preset-2-bold-font-size: 14px;
-  --text-preset-2-bold-font-weight: 700; /* Bold */
+  --text-preset-2-bold-font-size: 0.875rem; /* 14px */
+  --text-preset-2-bold-font-weight: 700;
   --text-preset-2-bold-line-height: 1;
-  --text-preset-2-bold-letter-spacing: -0.25px;
+  --text-preset-2-bold-letter-spacing: -0.0156rem;
 
-  /* --- Text Preset 2 (Regular) --- */
-  --text-preset-2-reg-font-size: 14px;
-  --text-preset-2-reg-font-weight: 400; /* Regular */
+  --text-preset-2-reg-font-size: 0.875rem; /* 14px */
+  --text-preset-2-reg-font-weight: 400;
   --text-preset-2-reg-line-height: 1;
-  --text-preset-2-reg-letter-spacing: -0.25px;
+  --text-preset-2-reg-letter-spacing: -0.0156rem;
 
-  /* --- Text Preset 3 --- */
-  --text-preset-3-font-size: 12px;
-  --text-preset-3-font-weight: 400; /* Regular */
+  --text-preset-3-font-size: 0.75rem; /* 12px */
+  --text-preset-3-font-weight: 400;
   --text-preset-3-line-height: 1;
-  --text-preset-3-letter-spacing: -0.25px;
+  --text-preset-3-letter-spacing: -0.0156rem;
 }
 
 /* ==========================================================================
@@ -111,24 +102,28 @@
   letter-spacing: var(--text-preset-3-letter-spacing);
 }
 
+/* ==========================================================================
+   Global / Layout Styles
+   ========================================================================== */
+
 body {
   display: grid;
-
   background-color: var(--purple-100);
-  /* overflow-x: hidden; */
+  font-family: var(--font-family-josefin), sans-serif;
+  font-size: 1rem;
 }
+
 body.dark {
   background-color: var(--navy-950);
 }
+
 #root {
-  max-width: 1440px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  /* overflow: hidden; */
 }
 
 button {
@@ -139,9 +134,9 @@ button {
 
 .container {
   position: absolute;
-  top: 20%;
+  top: 40%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -20%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -154,39 +149,44 @@ button {
 
 .hero-img {
   width: 100%;
-  max-width: 1440px;
   height: 50vh;
   object-fit: cover;
 }
+
+.sr-only {
+  display: none;
+}
+
 .container .header {
   font-family: var(--font-family-josefin);
-  font-size: 20px;
+  font-size: 1.25rem; /* 20px */
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   width: 100%;
   color: white;
 }
-.header button {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
+
+/* ==========================================================================
+   Todo Component Styles
+   ========================================================================== */
+
 .todo-section {
   display: flex;
   flex-direction: column;
-  /* justify-content: center; */
-  /* align-items: center; */
   width: 100%;
   min-height: 50vh;
   border-radius: 0.8rem;
+  /* gap: 1rem; */
 }
+
 ul {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
+
 .input-form {
   display: flex;
   align-items: center;
@@ -197,28 +197,39 @@ ul {
   border-radius: 0.5rem;
   margin-bottom: 1rem;
 }
-body.dark .input-form {
+
+body.dark .input-form,
+body.dark .filters,
+body.dark .count {
   background-color: var(--navy-900);
 }
+
 .input-form .circle {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  border: 1px solid black;
+  border: 1px solid var(--gray-600);
+  margin-left: 0.5rem;
 }
+
 .input-form input {
   color: var(--gray-600);
   border: none;
-  width: 100%;
+  width: 87%;
   padding: 0.5rem 0;
 }
+
 body.dark input {
   background-color: var(--navy-900);
 }
+
 input:focus {
-  outline: 1px solid var(--blue-500);
-  outline-offset: 3px;
+  outline: 0.0625rem solid var(--blue-500);
+  outline-offset: 0.1875rem;
 }
+
+/* --- Toggle Buttons & States --- */
+
 .toggle-button {
   width: 1.5rem;
   height: 1.5rem;
@@ -228,13 +239,33 @@ input:focus {
   justify-content: center;
   align-items: center;
 }
+
+.add-button {
+  margin-right: 0.6rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.toggle-button:hover {
+  border: 0.125rem solid transparent;
+  background-image: linear-gradient(white, white), var(--gradient-1);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
 body.dark .toggle-button {
   background-color: var(--navy-900);
 }
+
+body.dark .toggle-button:hover {
+  background-image:
+    linear-gradient(var(--navy-850), var(--navy-900)), var(--gradient-1);
+}
+
 .toggle-button .icon {
   width: 110%;
   height: 110%;
-  /* overflow: hidden; */
   border-radius: 50%;
   display: flex;
   justify-content: center;
@@ -243,28 +274,35 @@ body.dark .toggle-button {
   opacity: 0.7;
   background-image: var(--gradient-2);
 }
+
+/* --- Todo Items --- */
+
 .todo-list {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1px;
   width: 100%;
+  gap: 0px;
 }
+
 .todo-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background-color: white;
-  border-radius: 0.5rem;
-  padding: 0.8rem 2rem 0.8rem 1rem;
+  padding: 1.2rem 2rem 1.2rem 1rem;
   gap: 1rem;
   width: 100%;
-  /* flex-wrap: wrap; */
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid var(--gray-300);
   height: fit-content;
+  transition: transform 0.2s ease;
 }
+
 body.dark .todo-item {
   background-color: var(--navy-900);
+  border: 1px solid var(--navy-850);
 }
+
 .task {
   display: flex;
   align-items: center;
@@ -276,89 +314,130 @@ body.dark .todo-item {
   color: var(--navy-850);
   padding: 0.2rem 0 0;
 }
+
+body.dark .todo-list .task {
+  color: var(--purple-100);
+}
+
 .task.completed {
   text-decoration: line-through;
   color: var(--gray-600);
 }
-body.dark .todo-list .task {
-  color: var(--purple-100);
-}
+
 body.dark .todo-list .task.completed {
   color: var(--gray-600);
 }
+
+/* --- Footer & Filtering --- */
+
 .todo-filter {
   display: flex;
   flex-direction: column;
   padding: 0.5rem;
   color: var(--gray-600);
 }
-.todo-footer button {
+
+.todo-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.count button,
+.todo-section h4 {
   background-color: transparent;
   border: none;
   cursor: pointer;
   color: var(--gray-600);
 }
-.count {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: white;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  color: var(--gray-600);
+
+.todo-section h4 {
+  margin-top: 1.75rem;
+  text-align: center;
 }
-body.dark .count {
-  background-color: var(--navy-900);
+
+.count {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  justify-content: space-between;
+  /* background-color: white; */
+  border-radius: 0 0 0.5rem 0.5rem;
+  padding: 1.2rem 1rem;
+  gap: 1rem 0;
+  color: var(--gray-600);
+  background: white;
+}
+.todo-list .todo-item:first-child {
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.completed-btn {
+  text-align: right;
+  width: 100%;
+  height: 100%;
+  background-color: white;
 }
 .count span {
-  width: fit-content;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
 }
-.filters {
+
+.count button:hover,
+.count button:focus,
+.count button.active,
+.filters button:focus,
+.filters button.active {
+  color: var(--blue-500);
+}
+
+.filtersm {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 0.5rem;
-  background-color: white;
-  border-radius: 0.5rem;
 }
-.count button:hover {
-  color: var(--blue-500);
-}
-.count button:focus {
-  color: var(--blue-500);
-}
-body.dark .input-form {
-  background-color: var(--navy-900);
-}
-body.dark .filters {
-  background-color: var(--navy-900);
-}
-.filters button {
-  /* margin-top: 1rem; */
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-}
+
 footer {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  min-height: 50vh;
   max-width: 1440px;
 }
-.mobile-filters {
-  display: none;
+
+/* ==========================================================================
+   Drag and Drop Visual Effects
+   ========================================================================== */
+
+.todo-item.dragging {
+  opacity: 0.8;
+  border: 1px dashed var(--navy-850);
+  box-shadow: 0 0.625rem 1.25rem rgba(0, 0, 0, 0.15);
+  transition: transform 0.1s ease;
+  z-index: 999;
 }
+body.dark .todo-item.dragging {
+  border: 1px dashed var(--gray-50);
+}
+
+/* ==========================================================================
+   Media Queries
+   ========================================================================== */
+
 @media (max-width: 600px) {
+  .input-form {
+    gap: 0.5rem;
+  }
+  .input-form input {
+    width: 70%;
+  }
   .container {
     width: 90%;
-    top: 10%;
   }
   .task {
     width: 70%;
@@ -377,27 +456,42 @@ footer {
     display: flex;
     flex-direction: column;
   }
-  .filters {
-    display: none;
+  .count {
+    grid-template-columns: 1fr 1fr;
+    background: transparent;
+    row-gap: 1rem;
+    padding: 0;
   }
-  .mobile-filters {
-    width: 100%;
-    margin-top: 1rem;
+  .count span {
+    padding: 1rem;
+    border-radius: 0 0 0 0.5rem;
+    background-color: white;
+  }
+  .filters {
+    grid-column: 1 / 3;
+    grid-row: 2/3;
+    text-align: center;
+    background-color: white;
+    border-radius: 0.5rem;
+  }
+  body.dark .count {
+    background-color: transparent;
+  }
+  body.dark .filters button {
+    background-color: var(--navy-900);
+  }
+  body.dark .completed-btn {
+    background-color: var(--navy-900);
+  }
+  body.dark .count span {
+    background-color: var(--navy-900);
+  }
+  .count button {
     background-color: white;
     padding: 1rem;
-    border-radius: 0.5rem;
-    display: block;
   }
-  .mobile-filters .filtersm {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-  }
-  .filtersm button:focus {
-    color: var(--blue-500);
-  }
-  body.dark .mobile-filters {
-    background-color: var(--navy-900);
+  .completed-btn {
+    border-radius: 0 0 0.5rem 0;
+    background-color: white;
   }
 }
