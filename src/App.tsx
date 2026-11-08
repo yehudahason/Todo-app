@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import TodoSection from "./components/TodoSection";
+import Footer from "./components/Footer";
 
 function App() {
   const [isDark, setIsDark] = useState(true);
@@ -20,8 +21,8 @@ function App() {
         <img
           src={`${baseURL}/images/bg-desktop-${isDark ? "dark" : "light"}.jpg`}
           className={`hero-img ${isDark ? "dark" : ""}`}
-          alt="Hero image"
           aria-hidden="true"
+          alt=""
         />
       </header>
       <main>
@@ -44,6 +45,9 @@ function App() {
           <TodoSection />
         </div>
       </main>
+      <footer>
+        <Footer />
+      </footer>
     </>
   );
 }
