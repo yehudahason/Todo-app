@@ -331,9 +331,9 @@ body.dark .toggle-button:hover {
 }
 
 .todo-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
   align-items: center;
-  justify-content: space-between;
   background-color: white;
   padding: 1.2rem 2rem 1.2rem 1rem;
   gap: 1rem;
@@ -353,10 +353,8 @@ body.dark .todo-item {
   align-items: center;
   text-wrap: wrap;
   line-break: anywhere;
-  width: 80%;
   min-width: 0;
   text-align: left;
-  margin-left: -1rem;
   color: var(--navy-850);
   padding: 0.2rem 0 0;
 }
@@ -483,9 +481,6 @@ body.dark .todo-item.dragging {
   .container {
     width: 90%;
   }
-  .task {
-    width: 70%;
-  }
   #root {
     max-width: 100%;
     margin: 0 auto;
@@ -568,17 +563,10 @@ body.dark .delete-button img {
   filter: brightness(2.4);
 }
 
-.todo-item.reorder-mode {
-  flex-wrap: wrap;
-}
-
-.reorder-mode .task {
-  flex: 1;
-  min-width: 0;
-}
-
 .move-controls {
+  grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.75rem;
   width: 100%;

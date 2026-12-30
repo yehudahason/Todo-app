@@ -113,6 +113,33 @@ test("keyboard and single-pointer move controls reorder tasks and preserve focus
   assert.deepEqual(await taskNames(page), ["Read a book", "Go for a walk", "Learn React"]);
 });
 
+test("showing and hiding move buttons preserves task spacing on mobile and desktop", async (t) => {
+  const page = await open(t);
+  const row = page.locator(".todo-item").first();
+  const geometry = () => row.evaluate((el) => {
+    const checkbox = el.querySelector(".toggle-button").getBoundingClientRect();
+    const task = el.querySelector(".task").getBoundingClientRect();
+    const remove = el.querySelector(".delete-button").getBoundingClientRect();
+    const rowBounds = el.getBoundingClientRect();
+    return {
+      checkboxGap: task.left - checkbox.right,
+      deleteGap: remove.left - task.right,
+      taskWidth: task.width,
+      topPadding: checkbox.top - rowBounds.top,
+    };
+  });
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const hidden = await geometry();
+    assert.equal(hidden.checkboxGap, 16);
+    assert.equal(hidden.deleteGap, 16);
+    await button(page, "use move buttons").click();
+    assert.deepEqual(await geometry(), hidden);
+    await button(page, "hide move buttons").click();
+    assert.deepEqual(await geometry(), hidden);
+  }
+});
+
 test("original HTML drag and drop works in a filtered list", async (t) => {
   const page = await open(t);
   await button(page, "Active").click();

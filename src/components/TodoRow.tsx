@@ -22,7 +22,7 @@ export default function TodoRow({
 }: Props) {
   return (
     <li
-      className={`todo-item${dragging ? " dragging" : ""}${showMoveButtons ? " reorder-mode" : ""}`}
+      className={`todo-item${dragging ? " dragging" : ""}`}
       data-todo-id={todo.id}
       draggable
       onDragStart={onDragStart}
