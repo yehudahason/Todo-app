@@ -9,6 +9,9 @@
 :root {
   /* --- Colors --- */
   --blue-500: #3a7cfd;
+  --text-muted: #626477;
+  --text-accent: #245ac2;
+  --focus-ring: #245ac2;
 
   --purple-800: #393a4b;
   --purple-700: #4d5067;
@@ -115,6 +118,9 @@ body {
 }
 
 body.dark {
+  --text-muted: #9495a5;
+  --text-accent: #7d9dff;
+  --focus-ring: #9ab4ff;
   background-color: var(--navy-950);
 }
 
@@ -152,6 +158,7 @@ button {
   min-height: auto;
   z-index: 10;
   width: 35rem;
+  max-width: 100%;
   border-radius: 0.8rem;
 }
 
@@ -198,14 +205,6 @@ button {
   width: 100%;
   min-height: 50vh;
   border-radius: 0.8rem;
-  /* gap: 1rem; */
-}
-
-ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
 }
 
 .input-form {
@@ -219,11 +218,7 @@ ul {
   margin-bottom: 1rem;
 }
 input::placeholder {
-  color: var(--gray-600); /* Replace with your desired color */
-  opacity: 1; /* Firefox lowers the opacity by default, this fixes it */
-}
-body.dark input::placeholder {
-  color: var(--gray-600);
+  color: var(--text-muted);
   opacity: 1;
 }
 
@@ -239,20 +234,18 @@ body.dark .input-form input {
 body.dark .count,
 body.dark .count button,
 body.dark .completed-btn {
-  color: var(--purple-600);
+  color: var(--text-muted);
 }
 body.dark .count button.active {
-  color: var(--blue-500);
-}
-body.dark h4 {
-  color: var(--purple-600);
+  color: var(--text-accent);
 }
 
 .input-form .circle {
   width: 1.5rem;
   height: 1.5rem;
+  flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid var(--gray-600);
+  border: 1px solid var(--text-muted);
   margin-left: 0.5rem;
 }
 
@@ -260,6 +253,8 @@ body.dark h4 {
   color: var(--navy-850);
   border: none;
   width: 87%;
+  min-width: 0;
+  flex: 1;
   padding: 0.5rem 0;
 }
 
@@ -267,9 +262,14 @@ body.dark input {
   background-color: var(--navy-900);
 }
 
-input:focus {
-  outline: 0.0625rem solid var(--blue-500);
-  outline-offset: 0.1875rem;
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.theme-toggle:focus-visible {
+  outline-color: white;
+  box-shadow: 0 0 0 5px var(--navy-950);
 }
 
 /* --- Toggle Buttons & States --- */
@@ -277,8 +277,9 @@ input:focus {
 .toggle-button {
   width: 1.5rem;
   height: 1.5rem;
+  flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid var(--gray-600);
+  border: 1px solid var(--text-muted);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -315,13 +316,13 @@ body.dark .toggle-button:hover {
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  opacity: 0.7;
   background-image: var(--gradient-2);
 }
 
 /* --- Todo Items --- */
 
 .todo-list {
+  list-style: none;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -353,6 +354,7 @@ body.dark .todo-item {
   text-wrap: wrap;
   line-break: anywhere;
   width: 80%;
+  min-width: 0;
   text-align: left;
   margin-left: -1rem;
   color: var(--navy-850);
@@ -365,39 +367,38 @@ body.dark .todo-list .task {
 
 .task.completed {
   text-decoration: line-through;
-  color: var(--gray-600);
+  color: var(--text-muted);
 }
 
 body.dark .todo-list .task.completed {
-  color: var(--gray-600);
+  color: var(--text-muted);
 }
 
 /* --- Footer & Filtering --- */
 
-.todo-filter {
-  display: flex;
-  flex-direction: column;
-  padding: 0.5rem;
-  color: var(--navy-850);
-}
-
-.todo-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
 .count button,
-.todo-section h4 {
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--gray-600);
+.reorder-help {
+  color: var(--text-muted);
 }
 
-.todo-section h4 {
+.reorder-help {
   margin-top: 1.75rem;
   text-align: center;
+  line-height: 1.5;
+}
+
+.reorder-toggle {
+  font: inherit;
+  color: var(--text-accent);
+  text-decoration: underline;
+  min-height: 24px;
+}
+
+.storage-warning {
+  color: var(--text-muted);
+  margin-top: 1rem;
+  text-align: center;
+  line-height: 1.4;
 }
 
 .count {
@@ -405,11 +406,10 @@ body.dark .todo-list .task.completed {
   grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
   justify-content: space-between;
-  /* background-color: white; */
   border-radius: 0 0 0.5rem 0.5rem;
-  padding: 1.2rem 1rem;
+  padding: 0.9rem 1rem;
   gap: 1rem 0;
-  color: var(--gray-600);
+  color: var(--text-muted);
   background: white;
 }
 .todo-list .todo-item:first-child {
@@ -420,9 +420,9 @@ body.dark .todo-list .task.completed {
   text-align: right;
   width: 100%;
   height: 100%;
-  background-color: white;
+  background-color: transparent;
 }
-.count span {
+.remaining-count {
   width: 100%;
   height: 100%;
   display: flex;
@@ -432,11 +432,11 @@ body.dark .todo-list .task.completed {
 }
 
 .count button:hover,
-.count button:focus,
+.count button:focus-visible,
 .count button.active,
-.filters button:focus,
-.filters button.active {
-  color: var(--blue-500);
+body.dark .count button:hover,
+body.dark .count button:focus-visible {
+  color: var(--text-accent);
 }
 
 .filtersm {
@@ -486,14 +486,6 @@ body.dark .todo-item.dragging {
   .task {
     width: 70%;
   }
-  .hero-img {
-    width: 100%;
-    content: url("/images/bg-desktop-light.jpg");
-  }
-  .hero-img.dark {
-    width: 100%;
-    content: url("/images/bg-desktop-dark.jpg");
-  }
   #root {
     max-width: 100%;
     margin: 0 auto;
@@ -506,7 +498,7 @@ body.dark .todo-item.dragging {
     row-gap: 1rem;
     padding: 0;
   }
-  .count span {
+  .remaining-count {
     padding: 1rem;
     border-radius: 0 0 0 0.5rem;
     background-color: white;
@@ -520,6 +512,7 @@ body.dark .todo-item.dragging {
   }
   .filtersm {
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
   body.dark .count {
     background-color: transparent;
@@ -530,7 +523,7 @@ body.dark .todo-item.dragging {
   body.dark .completed-btn {
     background-color: var(--navy-900);
   }
-  body.dark .count span {
+  body.dark .remaining-count {
     background-color: var(--navy-900);
   }
   .count button {
@@ -541,4 +534,105 @@ body.dark .todo-item.dragging {
     border-radius: 0 0 0.5rem 0;
     background-color: white;
   }
+}
+
+/* Accessible controls retain the original card spacing and icon styling. */
+.count button {
+  min-height: 24px;
+}
+
+.count button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.delete-button,
+.add-button {
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.add-button img {
+  filter: brightness(0.75);
+}
+
+body.dark .add-button img {
+  filter: none;
+}
+
+body.dark .delete-button img {
+  filter: brightness(2.4);
+}
+
+.todo-item.reorder-mode {
+  flex-wrap: wrap;
+}
+
+.reorder-mode .task {
+  flex: 1;
+  min-width: 0;
+}
+
+.move-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.move-controls button {
+  color: var(--text-accent);
+  min-height: 24px;
+  padding: 0.25rem;
+  text-decoration: underline;
+}
+
+.move-controls button[aria-disabled="true"] {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .todo-item,
+  .todo-item.dragging,
+  .attribution a {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible,
+  .theme-toggle:focus-visible {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
+
+  .toggle-button,
+  body.dark .toggle-button:hover {
+    border: 1px solid ButtonText;
+    background-image: none;
+  }
+
+  .toggle-button .icon {
+    background: none;
+  }
+
+  .toggle-button .icon img,
+  .theme-toggle img,
+  .add-button img,
+  .delete-button img {
+    display: none;
+  }
+
+  .toggle-button .icon::before { content: "✓"; color: ButtonText; }
+  .theme-toggle::before { content: "☾"; color: ButtonText; font-size: 1.5rem; }
+  body.dark .theme-toggle::before { content: "☀"; }
+  .add-button::before { content: "+"; color: ButtonText; font-size: 1.5rem; }
+  .delete-button::before { content: "×"; color: ButtonText; font-size: 1.5rem; }
+  .count button[aria-pressed="true"] { text-decoration: underline; }
 }

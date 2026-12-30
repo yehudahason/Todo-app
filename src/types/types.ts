@@ -4,7 +4,5 @@ export interface TodoItem {
   completed: boolean;
 }
 
-// The type for your array would be:
 export type TodoList = TodoItem[];
-
 export type FilterType = "all" | "active" | "completed";

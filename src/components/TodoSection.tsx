@@ -1,254 +1,163 @@
-import { useEffect, useState } from "react";
-import type { FilterType, TodoList } from "../types/types";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { DragEvent } from "react";
+import type { FilterType, TodoItem } from "../types/types";
+import {
+  addTodo, clearCompleted, deleteTodo, filterTodos, loadTodos,
+  moveTodo, remainingText, saveTodos, toggleTodo,
+} from "../todos/model";
+import TodoForm from "./TodoForm";
+import TodoRow from "./TodoRow";
+import TodoFilters from "./TodoFilters";
 
-const baseURL = import.meta.env.BASE_URL;
+type FocusTarget = { id: number; selector: string } | "input" | "first-move";
 
 export default function TodoSection() {
-  // Initial sample data based on the screenshot
-  const [todos, setTodos] = useState<TodoList>(() => start());
+  const [todos, setTodos] = useState(loadTodos);
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [showMoveButtons, setShowMoveButtons] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const [storageError, setStorageError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const focusRequest = useRef<FocusTarget | null>(null);
+  const dragIdRef = useRef<number | null>(null);
 
-  const [inputValue, setInputValue] = useState("");
-  const [filter, setFilter] = useState<FilterType>("all"); // "all" | "active" | "completed"
-
-  // Track the index of the item currently being dragged
-  const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null);
-
-  function start() {
-    const savedTasks = localStorage.getItem("tasks");
-    if (savedTasks) {
-      try {
-        return JSON.parse(savedTasks);
-      } catch (e) {
-        console.error("Error parsing localStorage tasks", e);
-      }
-    }
-    // Fallback to initial sample data if localStorage is empty
-    return [
-      { id: 1, text: "Complete online JavaScript course", completed: true },
-      { id: 2, text: "Jog around the park 3x", completed: false },
-      { id: 3, text: "10 minutes meditation", completed: false },
-      { id: 4, text: "Read for 1 hour", completed: false },
-      { id: 5, text: "Pick up groceries", completed: false },
-      { id: 6, text: "Complete Todo App on Frontend Mentor", completed: false },
-    ];
-  }
-
-  // Add a new todo
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && inputValue.trim() !== "") {
-      e.preventDefault(); // Prevent form submission reloading
-      handleAdd();
-    }
-  };
-  const handleAdd = (e?: React.MouseEvent<HTMLButtonElement>) => {
-    if (inputValue.trim() === "") return;
-    if (e) e.preventDefault(); // Prevent form submission reloading
-    const newTodo = {
-      id: Date.now(),
-      text: inputValue.trim(),
-      completed: false,
-    };
-    setTodos((prev) => [...prev, newTodo]);
-    setInputValue("");
-  };
-
-  // Toggle todo completion
-  const toggleTodo = (id: number) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
-      ),
-    );
-  };
-
-  // Clear all completed todos
-  const clearCompleted = (id?: number) => {
-    if (id) {
-      setTodos(todos.filter((todo) => todo.id !== id));
-      return;
-    }
-    setTodos(todos.filter((todo) => !todo.completed));
-  };
-
-  // --- DRAG AND DROP HANDLERS ---
-
-  const handleDragStart = (index: number) => {
-    setDraggedItemIndex(index);
-  };
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault(); // Necessary to allow dropping
-
-    if (draggedItemIndex === null || draggedItemIndex === index) return;
-
-    // Reorder the todos array dynamically as the user drags
-    const updatedTodos = [...todos];
-    const draggedItem = updatedTodos[draggedItemIndex];
-
-    // Remove the item from its original position and insert it at the new target index
-    updatedTodos.splice(draggedItemIndex, 1);
-    updatedTodos.splice(index, 0, draggedItem);
-
-    setDraggedItemIndex(index);
-    setTodos(updatedTodos);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedItemIndex(null);
-  };
-
-  // ------------------------------
-
-  // Filter logic
-  const filteredTodos = todos.filter((todo) => {
-    if (filter === "active") return !todo.completed;
-    if (filter === "completed") return todo.completed;
-    return true; // "all"
-  });
-
-  // Count active items remaining
-  const activeCount = todos.filter((todo) => !todo.completed).length;
+  const visibleTodos = filterTodos(todos, filter);
 
   useEffect(() => {
-    localStorage.setItem("tasks", JSON.stringify(todos));
+    // The app remains usable when storage is blocked or full.
+    const saved = saveTodos(todos);
+    const timer = window.setTimeout(() => setStorageError(!saved), 0);
+    return () => window.clearTimeout(timer);
   }, [todos]);
 
+  useLayoutEffect(() => {
+    const request = focusRequest.current;
+    if (!request) return;
+    focusRequest.current = null;
+    if (request === "input") {
+      inputRef.current?.focus();
+    } else if (request === "first-move") {
+      listRef.current?.querySelector<HTMLButtonElement>(".move-down:not([aria-disabled='true']), .move-up:not([aria-disabled='true'])")?.focus();
+    } else {
+      const target = listRef.current?.querySelector<HTMLButtonElement>(`[data-todo-id="${request.id}"] ${request.selector}`);
+      (target ?? inputRef.current)?.focus();
+    }
+  }, [todos, showMoveButtons]);
+
+  function focusAfterRemoval(index: number, nextVisible: TodoItem[], selector: string) {
+    const next = nextVisible[index] ?? nextVisible[index - 1];
+    focusRequest.current = next ? { id: next.id, selector } : "input";
+  }
+
+  function handleAdd(text: string) {
+    const next = addTodo(todos, text);
+    setTodos(next);
+    setAnnouncement(`Added ${text}. ${remainingText(next)}.${filter === "completed" ? " New tasks appear in All or Active." : ""}`);
+  }
+
+  function handleToggle(todo: TodoItem, index: number) {
+    const next = toggleTodo(todos, todo.id);
+    if (filter !== "all") focusAfterRemoval(index, filterTodos(next, filter), ".toggle-button");
+    setTodos(next);
+    setAnnouncement(`${todo.text} marked ${todo.completed ? "active" : "completed"}. ${remainingText(next)}.`);
+  }
+
+  function handleDelete(todo: TodoItem, index: number) {
+    const next = deleteTodo(todos, todo.id);
+    focusAfterRemoval(index, filterTodos(next, filter), ".delete-button");
+    setTodos(next);
+    setAnnouncement(`Deleted ${todo.text}. ${remainingText(next)}.`);
+  }
+
+  function handleClear() {
+    const next = clearCompleted(todos);
+    const removed = todos.length - next.length;
+    setTodos(next);
+    setAnnouncement(removed ? `Cleared ${removed} completed ${removed === 1 ? "task" : "tasks"}. ${remainingText(next)}.` : "No completed tasks to clear.");
+  }
+
+  function handleFilter(next: FilterType) {
+    setFilter(next);
+    const count = filterTodos(todos, next).length;
+    setAnnouncement(`Showing ${count} ${next === "all" ? "" : `${next} `}${count === 1 ? "task" : "tasks"}.`);
+  }
+
+  function announceMove(id: number, list: TodoItem[]) {
+    const index = list.findIndex((todo) => todo.id === id);
+    if (index >= 0) setAnnouncement(`Moved ${list[index].text} to position ${index + 1} of ${list.length}.`);
+  }
+
+  function handleMove(todo: TodoItem, index: number, direction: -1 | 1) {
+    const target = visibleTodos[index + direction];
+    if (!target) return;
+    const next = moveTodo(todos, todo.id, target.id);
+    focusRequest.current = { id: todo.id, selector: direction === -1 ? ".move-up" : ".move-down" };
+    setTodos(next);
+    announceMove(todo.id, filterTodos(next, filter));
+  }
+
+  function handleDragStart(event: DragEvent<HTMLLIElement>, id: number) {
+    dragIdRef.current = id;
+    setDraggedId(id);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", String(id));
+  }
+
+  function handleDragOver(event: DragEvent<HTMLLIElement>, targetId: number) {
+    const sourceId = dragIdRef.current;
+    if (sourceId === null) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (sourceId !== targetId) setTodos((current) => moveTodo(current, sourceId, targetId));
+  }
+
+  function handleDragEnd() {
+    if (dragIdRef.current !== null) announceMove(dragIdRef.current, visibleTodos);
+    dragIdRef.current = null;
+    setDraggedId(null);
+  }
+
+  function toggleMoveButtons() {
+    if (!showMoveButtons && visibleTodos.length > 1) focusRequest.current = "first-move";
+    setShowMoveButtons(!showMoveButtons);
+    setAnnouncement(showMoveButtons ? "Move buttons hidden." : "Move buttons shown. Use Move up or Move down to reorder tasks.");
+  }
+
   return (
-    <>
-      <section className="todo-section">
-        {/* Input Section */}
-        <form className="input-form" onSubmit={(e) => e.preventDefault()}>
-          <div
-            className="circle"
-            aria-label="Circle decorator"
-            aria-hidden="true"
-          ></div>
-          <label htmlFor="new-todo-input" className="sr-only">
-            Create a new todo item
-          </label>
-          <input
-            id="new-todo-input"
-            name="new-todo-input"
-            className="text-preset-1"
-            type="text"
-            placeholder="Create a new todo..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          <button
-            className="add-button"
-            type="submit"
-            onClick={(e) => handleAdd(e)}
-            aria-label="Add task"
-          >
-            <img src={`${baseURL}/images/add.svg`} alt="" />
-          </button>
-        </form>
-
-        {/* Todo List Card */}
-        <div>
-          <ul className="todo-list" aria-label="Tasks list">
-            {filteredTodos.map((todo, _) => {
-              // Find the global index in the main 'todos' array to handle reordering correctly
-              const globalIndex = todos.findIndex((t) => t.id === todo.id);
-
-              return (
-                <li
-                  key={todo.id}
-                  className={`todo-item ${draggedItemIndex === globalIndex ? "dragging" : ""}`}
-                  draggable
-                  onDragStart={() => handleDragStart(globalIndex)}
-                  onDragOver={(e) => handleDragOver(e, globalIndex)}
-                  onDragEnd={handleDragEnd}
-                  aria-label={todo.text}
-                >
-                  <button
-                    className="toggle-button"
-                    type="button"
-                    onClick={() => toggleTodo(todo.id)}
-                    aria-label={
-                      todo.completed
-                        ? "Mark task as active"
-                        : "Mark task as completed"
-                    }
-                  >
-                    {todo.completed ? (
-                      <div className="icon">
-                        <img src={`${baseURL}/images/icon-check.svg`} alt="" />
-                      </div>
-                    ) : (
-                      ""
-                    )}
-                  </button>
-                  <span
-                    className={`task text-preset-1 ${todo.completed ? "completed" : ""}`}
-                  >
-                    {todo.text}
-                  </span>
-                  <button
-                    className="delete-button"
-                    type="button"
-                    onClick={() => clearCompleted(todo.id)}
-                    aria-label="Delete todo"
-                  >
-                    <img src={`${baseURL}/images/icon-cross.svg`} alt="" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* Footer / Controls Section */}
-
-        <div className="count text-preset-2-regular">
-          <span aria-label={`${activeCount} items left`} aria-live="polite">
-            {activeCount} items left
-          </span>
-
-          <div className="filters">
-            <nav className="filtersm text-preset-2-regular">
-              <button
-                type="button"
-                className={`text-preset-2-bold ${
-                  filter === "all" ? "active" : ""
-                }`}
-                onClick={() => setFilter("all")}
-              >
-                All
-              </button>
-              <button
-                type="button"
-                className={`text-preset-2-bold ${
-                  filter === "active" ? "active" : ""
-                }`}
-                onClick={() => setFilter("active")}
-              >
-                Active
-              </button>
-              <button
-                type="button"
-                className={`text-preset-2-bold ${
-                  filter === "completed" ? "active" : ""
-                }`}
-                onClick={() => setFilter("completed")}
-              >
-                Completed
-              </button>
-            </nav>
-          </div>
-          <button
-            type="button"
-            className="completed-btn text-preset-2-regular"
-            onClick={() => clearCompleted()}
-          >
-            Clear Completed
-          </button>
-        </div>
-
-        <h4 className="text-preset-2-regular">Drag and drop to reorder list</h4>
-      </section>
-    </>
+    <section className="todo-section" aria-label="Todo tasks">
+      <TodoForm inputRef={inputRef} onAdd={handleAdd} />
+      <div>
+        <ul ref={listRef} id="todo-list" className="todo-list" role="list" aria-label="Tasks list">
+          {visibleTodos.map((todo, index) => (
+            <TodoRow
+              key={todo.id}
+              todo={todo}
+              dragging={draggedId === todo.id}
+              showMoveButtons={showMoveButtons}
+              canMoveUp={index > 0}
+              canMoveDown={index < visibleTodos.length - 1}
+              onToggle={() => handleToggle(todo, index)}
+              onDelete={() => handleDelete(todo, index)}
+              onMove={(direction) => handleMove(todo, index, direction)}
+              onDragStart={(event) => handleDragStart(event, todo.id)}
+              onDragOver={(event) => handleDragOver(event, todo.id)}
+              onDragEnd={handleDragEnd}
+            />
+          ))}
+        </ul>
+        {visibleTodos.length === 0 && <span className="sr-only">No {filter === "all" ? "" : `${filter} `}tasks.</span>}
+      </div>
+      <TodoFilters filter={filter} remaining={remainingText(todos)} onFilter={handleFilter} onClear={handleClear} />
+      <p className="reorder-help text-preset-2-regular">
+        Drag and drop to reorder list or{" "}
+        <button type="button" className="reorder-toggle" aria-expanded={showMoveButtons} aria-controls="todo-list" onClick={toggleMoveButtons}>
+          {showMoveButtons ? "hide move buttons" : "use move buttons"}
+        </button>
+      </p>
+      <div role="status" aria-atomic="true" className="sr-only">{announcement}</div>
+      {storageError && <p className="storage-warning text-preset-2-regular" role="alert">Tasks cannot be saved to this browser. Changes may be lost when you reload.</p>}
+    </section>
   );
 }

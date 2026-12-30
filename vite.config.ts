@@ -1,4 +1,4 @@
-//<reference types="vitest" />
+/// <reference types="vitest" />
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
@@ -11,5 +11,5 @@ export default defineConfig({
     setupFiles: "./src/setupTests.ts",
     css: true,
   },
-  base: "/Todo-app", //Github Repo Url
+  base: "/Todo-app/", //Github Repo Url
 });

@@ -1,44 +1,39 @@
 import { useEffect, useState } from "react";
 import TodoSection from "./components/TodoSection";
 import Footer from "./components/Footer";
+import { assetPath } from "./utils/assetPath";
 
 function App() {
   const [isDark, setIsDark] = useState(true);
-  const baseURL = import.meta.env.BASE_URL;
 
   useEffect(() => {
-    const body = document.body;
-    if (isDark) {
-      body.classList.add("dark");
-    } else {
-      body.classList.remove("dark");
-    }
+    document.body.classList.toggle("dark", isDark);
   }, [isDark]);
 
   return (
     <>
-      <header>
+      <div aria-hidden="true">
         <img
-          src={`${baseURL}/images/bg-desktop-${isDark ? "dark" : "light"}.jpg`}
-          className={`hero-img ${isDark ? "dark" : ""}`}
-          aria-hidden="true"
+          src={assetPath(`bg-desktop-${isDark ? "dark" : "light"}.jpg`)}
+          className="hero-img"
           alt=""
         />
-      </header>
+      </div>
       <main>
         <div className="container">
           <div className="header">
             <h1>TODO</h1>
             <button
               className="theme-toggle"
+              type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label={
                 isDark ? "Switch to light theme" : "Switch to dark theme"
               }
             >
               <img
-                src={`${baseURL}/images/icon-${isDark ? "sun" : "moon"}.svg`}
-                alt="" // Decorative icon, so empty alt is correct alongside aria-label on the button
+                src={assetPath(`icon-${isDark ? "sun" : "moon"}.svg`)}
+                alt=""
               />
             </button>
           </div>
